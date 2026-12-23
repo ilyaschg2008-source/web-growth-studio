@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Services, Traiteur & Accessibilité | Restaurant Gardénia Laâyoune</title>
+  <meta name="description" content="Tous les services de Restaurant Gardénia à Laâyoune : Repas sur place, Traiteur, Drive, Livraison gratuite sans contact, Accès PMR, Paiement NFC, Parking gratuit et horaires jusqu'à 02h00.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Services, Traiteur & Accessibilité — HF Gardénia Laâyoune">
+  <meta property="og:description" content="Livraison Gratuite, Traiteur, Accès PMR, Menu Kids 29 DH, Paiements NFC & Parking gratuit sur Bd Moulay Ismail.">
+  <meta property="og:image" content="assets/real/owner-chicken-tajine-rice.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/jpeg" href="assets/real/logo-hf-gardenia.jpeg">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="page-hero">
+    <div class="page-hero-bg">
+      <img src="assets/real/owner-interior-wide.jpg" alt="Ambiance Restaurant Gardénia Laâyoune">
+    </div>
+    <div class="container">
+      <div class="eyebrow" data-i18n="services_eyebrow">À Propos de Gardénia</div>
+      <h1 class="section-title"><span data-i18n="services_title_1">Pensé Pour</span> <span data-i18n="services_title_gold">Chaque Occasion</span></h1>
+      <p class="section-subtitle" style="max-width:720px;margin:0 auto;" data-i18n="services_sub">
+        Accessibilité, livraison sans contact, drive, traiteur et paiements modernes au standard international.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header" style="margin-bottom:32px;">
+        <div class="eyebrow" data-i18n="pano_eyebrow">Immersion 360° • Photo Google Maps Réelle</div>
+        <h2 class="section-title"><span data-i18n="pano_title_1">Visite Virtuelle</span> <span class="gold-text" data-i18n="pano_title_gold">de la Salle</span></h2>
+        <p class="section-subtitle" data-i18n="pano_sub">Glissez vers la gauche ou la droite pour explorer la vraie salle HF Gardénia (Boulevard Moulay Ismail, Laâyoune).</p>
+      </div>
+      <div class="pano-card" style="margin-bottom:64px;">
+        <div id="exp-pano-stage" class="pano-stage" style="background-image:url('assets/real/owner-panorama-360.jpg');">
+          <div class="pano-hud">
+            <span class="pano-pill" data-i18n="pano_hint">⇄ Glissez pour explorer à 360°</span>
+            <button type="button" id="exp-pano-toggle" class="btn btn-gold btn-sm">❚❚ Pause</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2" id="exp-cards"></div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container split-banner">
+      <div class="split-media">
+        <img src="assets/real/owner-chicken-tajine-rice.jpg" alt="Service Traiteur Restaurant Gardénia">
+      </div>
+      <div>
+        <div class="eyebrow" data-i18n="exp_traiteur_eyebrow">Traiteur & Événements</div>
+        <h2 class="section-title" style="text-align:start;"><span data-i18n="exp_traiteur_title_1">Réceptions, Anniversaires</span> <span class="gold-text" data-i18n="exp_traiteur_gold">& Groupes à Laâyoune</span></h2>
+        <p style="color:var(--text-soft);margin-bottom:20px;" id="exp-traiteur-copy"></p>
+        <div class="pill-list" style="margin-bottom:24px;">
+          <span class="pill pill-gold" data-i18n="exp_badge_bday">🎂 Anniversaires d'enfants</span>
+          <span class="pill pill-gold" data-i18n="exp_badge_kids">🧒 Menu Kids 29 DH</span>
+          <span class="pill pill-gold" data-i18n="exp_badge_traiteur">🍽️ Service Traiteur</span>
+          <span class="pill pill-gold" data-i18n="exp_badge_groups">👥 Grands Groupes & Touristes</span>
+        </div>
+        <a href="reservation.html?type=traiteur" class="btn btn-gold">📞 <span data-i18n="hero_btn_reserve">Réserver / Commander</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow" data-i18n="exp_daily_badge">7j / 7</div>
+        <h2 class="section-title"><span data-i18n="footer_hours">Horaires d'Ouverture</span></h2>
+        <p class="section-subtitle" id="exp-hours-sub"></p>
+      </div>
+      <div class="form-card" style="max-width:680px;margin:0 auto;">
+        <div id="exp-hours-table" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/data.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/components.js"></script>
+  <script>
+    function renderExperience() {
+      const D = window.GARDENIA_DATA;
+      const UI = window.GardeniaUI;
+      const lang = UI.getLang();
+
+      const blocks = [
+        {
+          icon: "♿",
+          title: { fr: "Accessibilité & Confort", en: "Accessibility & Comfort", ar: "الولوجيات والراحة" },
+          desc: {
+            fr: "Un espace chaleureux, calme et inclusif avec des places assises et toilettes accessibles en fauteuil roulant, stationnement facile et parking gratuit.",
+            en: "A calm, welcoming space with wheelchair-accessible seating and restrooms, easy street access, and free parking.",
+            ar: "فضاء دافئ وهادئ يضم مقاعد ومراحيض مهيأة للكراسي المتحركة مع موقف سيارات مجاني وسهل الولوج."
+          },
+          tags: {
+            fr: ["Places assises fauteuil roulant", "Toilettes fauteuil roulant", "Parking gratuit", "Stationnement facile", "Ambiance calme & branchée"],
+            en: ["Wheelchair seating", "Wheelchair restrooms", "Free parking", "Easy parking", "Calm & trendy vibe"],
+            ar: ["مقاعد للكراسي المتحركة", "مراحيض مهيأة", "موقف مجاني", "ركن سهل", "أجواء هادئة وراقية"]
+          }
+        },
+        {
+          icon: "🚗",
+          title: { fr: "Sur Place, Drive & Livraison Gratuite", en: "Dine-In, Drive & Free Delivery", ar: "بالمطعم، الدرايف والتوصيل المجاني" },
+          desc: {
+            fr: "Choisissez votre rythme : service à table attentionné, service de drive rapide, vente à emporter ou Livraison Gratuite & sans contact à Laâyoune via 0528 98 18 01 ou WhatsApp 0661 79 92 79.",
+            en: "Choose your pace: attentive table service, quick drive pickup, takeaway, or Free & contactless delivery in Laâyoune via 0528 98 18 01 or WhatsApp 0661 79 92 79.",
+            ar: "اختاروا ما يناسبكم: خدمة الطاولات بالمطعم، الدرايف، أو التوصيل المجاني وبدون تلامس في العيون عبر 0528 98 18 01 أو واتساب 0661 79 92 79."
+          },
+          tags: {
+            fr: ["Repas sur place", "Livraison Gratuite", "Service de drive", "Vente à emporter", "Livraison sans contact"],
+            en: ["Dine-in", "Free Delivery", "Drive-through", "Takeaway", "Contactless delivery"],
+            ar: ["الأكل في المطعم", "توصيل مجاني", "خدمة الدرايف", "أخذ الطلب", "توصيل بدون تلامس"]
+          }
+        },
+        {
+          icon: "☕",
+          title: { fr: "Moments, Café & Rendez-vous", en: "Moments, Coffee & Specials", ar: "الأوقات والقهوة وأطباق الأسبوع" },
+          desc: {
+            fr: "Populaire du petit déjeuner au brunch, déjeuner, dîner tardif jusqu'à 02h00 avec Café Nespresso (18 DH), thés, desserts dès 12 DH, Rfissa le mercredi (50 DH) et Couscous le vendredi (50 DH).",
+            en: "Popular from breakfast and brunch to 2 AM dining with Nespresso (18 DH), teas, desserts from 12 DH, Wednesday Rfissa (50 DH) & Friday Couscous (50 DH).",
+            ar: "من الفطور والبرانش إلى السهر حتى 02:00 مع قهوة نسبريسو (18 درهم)، حلويات ابتداءً من 12 درهم، رفيسة الأربعاء (50 درهم) وكسكس الجمعة (50 درهم)."
+          },
+          tags: {
+            fr: ["Nespresso 18 DH", "Grand choix de thés", "Desserts dès 12 DH", "Rfissa Mercredi 50 DH", "Couscous Vendredi 50 DH"],
+            en: ["Nespresso 18 DH", "Wide tea selection", "Desserts from 12 DH", "Wed Rfissa 50 DH", "Fri Couscous 50 DH"],
+            ar: ["نسبريسو 18 درهم", "تشكيلة شاي واسعة", "حلويات 12–18 درهم", "رفيسة الأربعاء 50 درهم", "كسكس الجمعة 50 درهم"]
+          }
+        },
+        {
+          icon: "💳",
+          title: { fr: "Offre Halal, Kids & Paiements", en: "Halal Menu, Kids & Payments", ar: "أطباق حلال، الأطفال والدفع" },
+          desc: {
+            fr: "100% plats halal, petites portions à partager, Menu Kids complet à 29 DH, et règlements fluides par cartes de crédit, débit ou mobile NFC.",
+            en: "100% halal dishes, small sharing plates, complete 29 DH Kids Meal, and smooth credit/debit card or mobile NFC checkout.",
+            ar: "أطباق حلال 100%، وجبات للمشاركة، قائمة أطفال متكاملة بـ 29 درهم، وقبول البطاقات البنكية والدفع عبر الهاتف NFC."
+          },
+          tags: {
+            fr: ["Plats 100% Halal", "Menu Kids 29 DH", "Cartes de crédit & débit", "Paiements mobiles NFC", "Réservations acceptées"],
+            en: ["100% Halal dishes", "Kids Menu 29 DH", "Credit & Debit cards", "Mobile NFC payments", "Reservations accepted"],
+            ar: ["حلال 100%", "قائمة أطفال 29 درهم", "بطاقات الائتمان والخصم", "دفع NFC بالهاتف", "الحجز متاح"]
+          }
+        }
+      ];
+
+      document.getElementById("exp-cards").innerHTML = blocks.map(b => `
+        <article class="feature-card">
+          <div class="feature-icon">${b.icon}</div>
+          <h3 style="font-family:var(--font-display);font-size:1.65rem;color:var(--gold-bright);margin-bottom:10px;">${UI.loc(b.title)}</h3>
+          <p style="color:var(--text-soft);margin-bottom:14px;">${UI.formatBidiHtml(UI.loc(b.desc))}</p>
+          <div class="pill-list">
+            ${UI.loc(b.tags).map(tag => `<span class="pill">${tag}</span>`).join("")}
+          </div>
+        </article>
+      `).join("");
+
+      const traiteurMap = {
+        fr: "Anniversaire d'enfant, dîner familial ou événement professionnel : nous accueillons vos groupes ou livrons notre menu Traiteur partout à Laâyoune.",
+        en: "Kids' birthdays, family celebrations, or corporate lunches: dine in our spacious lounge or book custom Gardénia catering anywhere in Laâyoune.",
+        ar: "لأعياد ميلاد الأطفال، العزائم العائلية أو لقاءات العمل: نستقبلكم في صالة مريحة أو نجهز طلبات التموين الخاصة بكم بالعيون."
+      };
+      document.getElementById("exp-traiteur-copy").textContent = traiteurMap[lang] || traiteurMap.fr;
+      document.getElementById("exp-hours-sub").textContent = UI.loc(D.business.hoursSummary);
+      if (UI.initPanoViewer) UI.initPanoViewer("exp-pano-stage", "exp-pano-toggle");
+
+      document.getElementById("exp-hours-table").innerHTML = D.business.hoursWeekly.map(h => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);">
+          <strong style="font-size:1rem;">${UI.loc(h.day)}</strong>
+          <span style="color:var(--gold-bright);font-weight:700;">${UI.ltrSpan(h.time)}</span>
+        </div>
+      `).join("");
+    }
+
+    window.onGardeniaLangChange = renderExperience;
+    document.addEventListener("DOMContentLoaded", renderExperience);
+  </script>
+</body>
+</html>

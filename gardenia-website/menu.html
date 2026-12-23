@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>La Carte Complète & Tarifs Exacts | Restaurant Gardénia Laâyoune</title>
+  <meta name="description" content="Toute la carte officielle HF Gardénia Laâyoune (10 pages Flipbook) : Tajines 45–65 DH, Sushi & Bento 18–70 DH, Poissons 79 DH, Grillades 60–80 DH, Tacos, Burgers & Menu Kids 29 DH.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="La Carte Complète & Tarifs Exacts — HF Gardénia Laâyoune">
+  <meta property="og:description" content="150 plats & boissons avec tarifs officiels en DH : Tajine Chameau 60 DH, Bento Sushi 70 DH, Friture Poisson 79 DH, Menu Kids 29 DH.">
+  <meta property="og:image" content="assets/real/owner-fish-whole.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/jpeg" href="assets/real/logo-hf-gardenia.jpeg">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="page-hero">
+    <div class="page-hero-bg">
+      <img src="assets/real/owner-fish-whole.jpg" alt="Poissons frais et carte Restaurant Gardénia Laâyoune">
+    </div>
+    <div class="container">
+      <div class="eyebrow" data-i18n="menu_page_badge">HF Gardénia • 100% Halal • Tarifs Officiels</div>
+      <h1 class="section-title"><span data-i18n="menu_page_title">La Carte Complète</span> <span data-i18n="menu_page_gold">& Tarifs Exacts</span></h1>
+      <p class="section-subtitle" style="max-width:720px;margin:0 auto 24px;" data-i18n="menu_page_sub">
+        Toutes les 10 pages du menu officiel HF Gardénia avec les prix réels en DH. Composez votre sélection et envoyez-la sur WhatsApp ou par appel.
+      </p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <button onclick="GardeniaUI.openCart()" class="btn btn-gold">🍽️ <span data-i18n="order_cart">Ma Sélection</span> (<span data-cart-count>0</span>)</button>
+        <a href="qr-table-card.html" class="btn btn-outline">📱 <span data-i18n="qr_menu_btn">Chevalet QR Table</span></a>
+        <a href="https://online.fliphtml5.com/tqytb/zrzv" target="_blank" rel="noopener" class="btn btn-glass">📖 <span data-i18n="concierge_flip">Flipbook Officiel</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHOTOGRAPHED DISHES GRID -->
+  <section class="section-sm">
+    <div class="container">
+      <div class="filter-bar">
+        <div class="filter-tabs" id="cat-tabs"></div>
+        <input type="search" id="menu-search" class="search-input" data-i18n-placeholder="search_placeholder" placeholder="Rechercher un plat...">
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px;" id="trait-tabs"></div>
+
+      <div class="grid-3" id="menu-grid"></div>
+    </div>
+  </section>
+
+  <!-- COMPLETE 10-PAGE FLIPBOOK TARIFF DIRECTORY (WARM IVORY BRASSERIE SHEET) -->
+  <section class="section section-ivory">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow" data-i18n="full_catalog_eyebrow">Les 10 Pages du Flipbook Officiel</div>
+        <h2 class="section-title"><span data-i18n="full_catalog_title">Tableau Complet des Tarifs</span> <span class="gold-text" id="full-catalog-count-badge">(150 Plats &amp; Boissons)</span></h2>
+        <p class="section-subtitle" data-i18n="full_catalog_sub">Cliquez sur n'importe quel plat pour l'ajouter directement à votre pré-commande.</p>
+      </div>
+
+      <div class="grid-2" id="full-flipbook-grid"></div>
+
+      <p style="margin-top:36px;text-align:center;color:var(--ivory-soft);font-size:0.86rem;" data-i18n="menu_price_note">
+        * Tarifs conformes au Flipbook officiel HF Gardénia (online.fliphtml5.com/tqytb/zrzv) + Mise à jour Sept. 2026 — 100% Halal.
+      </p>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/data.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/components.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    let activeCat = params.get("cat") || "all";
+    let activeTrait = "all";
+    let searchQuery = "";
+
+    function parseFirstPrice(str) {
+      const m = String(str).match(/\d+/);
+      return m ? Number(m[0]) : 0;
+    }
+
+    function escapeAttr(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function addFbFromBtn(btn) {
+      if (!btn || !window.GardeniaUI) return;
+      const cid = btn.getAttribute("data-cid");
+      const name = btn.getAttribute("data-name");
+      const price = Number(btn.getAttribute("data-price")) || 0;
+      window.GardeniaUI.addCustomItem(cid, name, price);
+    }
+
+    function renderMenuPage() {
+      const D = window.GARDENIA_DATA;
+      const UI = window.GardeniaUI;
+
+      document.getElementById("cat-tabs").innerHTML = D.categories.map(c => `
+        <button class="filter-tab ${activeCat === c.id ? "active" : ""}" onclick="setCategory('${c.id}')">${UI.loc(c.label)}</button>
+      `).join("");
+
+      const traits = [
+        { id: "all", label: UI.t("filter_all") },
+        { id: "popular", label: "★ " + UI.t("filter_popular") },
+        { id: "tard", label: "🌙 " + UI.t("filter_tard") },
+        { id: "partage", label: "🤝 " + UI.t("filter_partage") },
+        { id: "enfant", label: "🧒 " + UI.t("filter_enfant") }
+      ];
+      document.getElementById("trait-tabs").innerHTML = traits.map(tr => `
+        <button class="filter-tab ${activeTrait === tr.id ? "active" : ""}" onclick="setTrait('${tr.id}')">${tr.label}</button>
+      `).join("");
+
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = D.menuItems.filter(item => {
+        if (activeCat !== "all" && item.category !== activeCat) return false;
+        if (activeTrait === "popular" && !item.popular) return false;
+        if (activeTrait !== "all" && activeTrait !== "popular" && !(item.tags || []).includes(activeTrait)) return false;
+        if (q) {
+          const blob = `${item.name.fr} ${item.name.en} ${item.name.ar} ${item.desc.fr} ${item.desc.en} ${item.desc.ar}`.toLowerCase();
+          if (!blob.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const grid = document.getElementById("menu-grid");
+      if (!filtered.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px 20px;color:var(--text-muted);">${UI.t("menu_empty_filter")}</div>`;
+      } else {
+        grid.innerHTML = filtered.map(item => {
+          const isAvail = item.available !== false;
+          const isVig = item.photoFrame === "vignette";
+          const tagHtml = !isAvail
+            ? `<span class="dish-tag" style="border-color:#ef4444;color:#fca5a5;">⛔ ${UI.t("out_of_stock")}</span>`
+            : (item.popular && !isVig ? `<span class="dish-tag">★ ${UI.t("filter_popular")}</span>` : (!isVig ? `<span class="dish-tag">100% Halal</span>` : ""));
+          const btnHtml = !isAvail
+            ? `<button disabled class="btn btn-glass btn-sm" style="width:100%;opacity:0.65;color:#fca5a5;cursor:not-allowed;">⛔ ${UI.t("out_of_stock")}</button>`
+            : `<button onclick="GardeniaUI.addToCart('${item.id}')" class="btn btn-gold btn-sm" style="width:100%;">+ ${UI.t("add_to_order")}</button>`;
+          return `
+            <article class="dish-card" style="${isAvail ? "" : "opacity:0.68;"}">
+              <div class="dish-media ${isVig ? "is-vignette" : ""}" style="cursor:pointer;" onclick="GardeniaUI.openDishQuickView('${item.id}')">
+                <img src="${item.img}" alt="${UI.loc(item.name)}" loading="lazy">
+                ${tagHtml}
+                ${isVig ? `<span class="vignette-note">${UI.t("vignette_real_lbl")}</span>` : ""}
+                <span class="dish-price-badge">${item.price} DH</span>
+              </div>
+              <div class="dish-body">
+                <span class="dish-cat">${UI.loc(D.categories.find(c => c.id === item.category)?.label)}</span>
+                <h3 class="dish-title" style="cursor:pointer;" onclick="GardeniaUI.openDishQuickView('${item.id}')">${UI.loc(item.name)}</h3>
+                <p class="dish-desc">${UI.loc(item.desc)}</p>
+                <div class="dish-footer">${btnHtml}</div>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      const totalPriced = D.fullFlipbookSections.reduce((acc, s) => acc + (s.items || []).length, 0);
+      const countBadge = document.getElementById("full-catalog-count-badge");
+      if (countBadge) countBadge.textContent = `(${totalPriced} Plats & Boissons)`;
+
+      const secFiltered = D.fullFlipbookSections.filter(sec => activeCat === "all" || sec.catId === activeCat);
+      document.getElementById("full-flipbook-grid").innerHTML = secFiltered.map((sec, sIdx) => {
+        const items = sec.items.filter(it => !q || it.name.toLowerCase().includes(q));
+        if (!items.length) return "";
+        return `
+          <div class="menu-sheet-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid var(--gold-deep);">
+              <h3 style="font-family:var(--font-display);font-size:1.6rem;color:var(--ivory-ink);line-height:1.15;">${UI.loc(sec.title)}</h3>
+              <span class="pill pill-gold">${sec.page}</span>
+            </div>
+            <div>
+              ${items.map((it, iIdx) => {
+                const pNum = parseFirstPrice(it.price);
+                const cid = `fb-${sIdx}-${iIdx}`;
+                return `
+                  <div class="menu-dot-row">
+                    <span class="menu-dot-name">${escapeAttr(it.name)}</span>
+                    <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+                      <strong class="menu-dot-price">${escapeAttr(it.price)}</strong>
+                      <button type="button" data-cid="${cid}" data-name="${escapeAttr(it.name)}" data-price="${pNum}" onclick="addFbFromBtn(this)" class="menu-dot-add" title="Ajouter">+</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setCategory(id) {
+      activeCat = id;
+      renderMenuPage();
+    }
+    function setTrait(id) {
+      activeTrait = id;
+      renderMenuPage();
+    }
+
+    document.getElementById("menu-search").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderMenuPage();
+    });
+
+    window.onGardeniaLangChange = renderMenuPage;
+    document.addEventListener("DOMContentLoaded", renderMenuPage);
+  </script>
+</body>
+</html>

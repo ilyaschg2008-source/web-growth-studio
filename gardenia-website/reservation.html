@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Réservation, Livraison Gratuite & Localisation | Restaurant Gardénia Laâyoune</title>
+  <meta name="description" content="Réservez votre table, anniversaire d'enfant, service traiteur ou Livraison Gratuite au Restaurant Gardénia — Bd Moulay Ismail, Laâyoune. Tel: 0528 98 18 01 | WhatsApp: 0661 79 92 79.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Réservation & Livraison Gratuite — HF Gardénia Laâyoune">
+  <meta property="og:description" content="Réservez votre table, anniversaire, Traiteur ou Livraison Gratuite en 1 clic sur WhatsApp (0661 79 92 79) ou Fixe (0528 98 18 01).">
+  <meta property="og:image" content="assets/real/owner-exterior-night.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/jpeg" href="assets/real/logo-hf-gardenia.jpeg">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="page-hero">
+    <div class="page-hero-bg">
+      <img src="assets/real/owner-exterior-night.jpg" alt="Façade Restaurant Gardénia Laâyoune">
+    </div>
+    <div class="container">
+      <div class="eyebrow" data-i18n="res_page_eyebrow">0528 98 18 01 • WhatsApp 0661 79 92 79 • 🛵 Livraison Gratuite</div>
+      <h1 class="section-title"><span data-i18n="res_page_title">Réservation, Livraison</span> <span data-i18n="res_page_gold">& Localisation</span></h1>
+      <p class="section-subtitle" style="max-width:720px;margin:0 auto;" data-i18n="res_page_sub">
+        Réservez une table, un anniversaire d'enfant, un service traiteur ou demandez la Livraison Gratuite à Laâyoune.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split-banner" style="align-items:start;">
+      <div class="form-card">
+        <form id="res-form" class="form-grid" onsubmit="handleResSubmit(event)">
+          <div class="form-group full">
+            <label class="form-label" data-i18n="res_type">Type de demande</label>
+            <select id="rf-type" class="form-control">
+              <option value="table" data-i18n="res_type_table">Repas sur place (Table)</option>
+              <option value="birthday" data-i18n="res_type_birthday">Anniversaire d'enfant / Groupe</option>
+              <option value="traiteur" data-i18n="res_type_traiteur">Service Traiteur / Événement</option>
+              <option value="drive" data-i18n="res_type_drive">Drive / Vente à emporter</option>
+              <option value="delivery" data-i18n="res_type_delivery">Livraison Gratuite / Sans contact</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="res_name">Nom complet</label>
+            <input type="text" id="rf-name" class="form-control" required placeholder="Ex: Youssef Alami">
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="res_phone">Votre téléphone</label>
+            <input type="tel" id="rf-phone" class="form-control" required placeholder="06 XX XX XX XX">
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="res_date">Date souhaitée</label>
+            <input type="date" id="rf-date" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="res_time">Heure (12:30 – 01:30)</label>
+            <input type="time" id="rf-time" class="form-control" value="20:30" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="res_guests">Nombre de personnes</label>
+            <input type="number" id="rf-guests" class="form-control" min="1" max="80" value="4">
+          </div>
+          <div class="form-group" style="justify-content:center;">
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-top:20px;font-size:0.9rem;color:var(--text-soft);">
+              <input type="checkbox" id="rf-pmr" style="width:18px;height:18px;accent-color:var(--gold);">
+              <span data-i18n="res_pmr">Besoin d'accès fauteuil roulant (PMR)</span>
+            </label>
+          </div>
+          <div class="form-group full">
+            <label class="form-label" data-i18n="res_notes">Précisions / Plats souhaités / Allergies</label>
+            <textarea id="rf-notes" rows="4" class="form-control" placeholder="Ex: Tajine de chameau (60 DH), Bento A (70 DH), Menu Kids (29 DH)..."></textarea>
+          </div>
+          <div class="form-group full">
+            <button type="submit" class="btn btn-gold" style="width:100%;">✨ <span data-i18n="res_submit">Générer & Envoyer sur WhatsApp / Téléphone</span></button>
+          </div>
+        </form>
+
+        <div id="res-confirm-box" style="display:none;margin-top:24px;padding:22px;border-radius:14px;background:rgba(212,175,55,0.1);border:1px solid var(--gold);">
+          <h3 style="font-family:var(--font-display);font-size:1.55rem;color:var(--gold-bright);margin-bottom:8px;" data-i18n="res_confirm_title">Fiche Prête !</h3>
+          <p style="font-size:0.88rem;color:var(--text-soft);margin-bottom:14px;" data-i18n="res_confirm_desc"></p>
+          <pre id="res-summary-pre" style="white-space:pre-wrap;background:rgba(8,8,10,0.85);padding:14px;border-radius:10px;font-family:inherit;font-size:0.88rem;color:var(--text-main);border:1px solid var(--border-subtle);margin-bottom:16px;"></pre>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a id="rf-wa-link" href="https://wa.me/212661799279" target="_blank" rel="noopener" class="btn btn-sm" style="background:#22c55e;color:#052e16;font-weight:800;">💬 <span data-i18n="whatsapp_btn">WhatsApp 0661 79 92 79</span></a>
+            <a href="tel:+212528981801" class="btn btn-gold btn-sm">📞 <span class="ltr-token" dir="ltr">0528 98 18 01</span></a>
+            <button type="button" onclick="copyBookingText()" class="btn btn-outline btn-sm" data-i18n="btn_copy_short">📋 Copier</button>
+            <a href="mailto:gardeniahf18@gmail.com" class="btn btn-glass btn-sm" data-i18n="btn_email_short">✉️ Email</a>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:22px;">
+        <div class="hero-card">
+          <h2 style="font-family:var(--font-display);font-size:1.75rem;color:var(--gold-bright);margin-bottom:14px;" data-i18n="res_map_heading">📍 Boulevard Moulay Ismail, Laâyoune</h2>
+          <div class="info-list">
+            <div class="info-row">
+              <span class="info-icon">📌</span>
+              <div><strong><span class="ltr-token" dir="ltr">5Q4W+P89</span> شارع مولاي إسماعيل, Laâyoune 70000</strong><br><span style="font-size:0.84rem;" data-i18n="concierge_plus_parking">Plus Code : 5Q4W+M8 Laâyoune • Parking gratuit</span></div>
+            </div>
+            <div class="info-row">
+              <span class="info-icon">💬</span>
+              <div><strong><a href="https://wa.me/212661799279" target="_blank" rel="noopener" style="color:#4ade80;"><span data-i18n="whatsapp_short">WhatsApp</span> : <span class="ltr-token" dir="ltr">0661 79 92 79</span></a> • <a href="tel:+212528981801" style="color:var(--gold-bright);"><span class="ltr-token" dir="ltr">0528 98 18 01</span></a></strong><br><span style="font-size:0.84rem;" data-i18n="res_delivery_sub">🛵 Livraison Gratuite à Laâyoune • gardeniahf18@gmail.com</span></div>
+            </div>
+            <div class="info-row">
+              <span class="info-icon">🅿️</span>
+              <div><strong data-i18n="res_parking_title">Parking gratuit & Stationnement facile</strong><br><span style="font-size:0.84rem;" data-i18n="res_parking_sub">Accès PMR fauteuil roulant • Paiements Cartes & NFC</span></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="https://maps.app.goo.gl/D2ZJ3gT2agx5njMv5" target="_blank" rel="noopener" class="btn btn-gold btn-sm">🗺️ <span data-i18n="concierge_maps">Google Maps</span></a>
+            <button onclick="copyPlusCode()" class="btn btn-outline btn-sm">📋 <span class="ltr-token" dir="ltr">5Q4W+M8</span> Laâyoune</button>
+          </div>
+        </div>
+
+        <div class="card" style="overflow:hidden;border-color:var(--border-strong);">
+          <iframe
+            title="Carte Google Maps Restaurant Gardénia Laâyoune"
+            src="https://www.google.com/maps?q=Restaurant+Gardenia+Boulevard+Moulay+Ismail+Laayoune+70000&output=embed"
+            width="100%"
+            height="360"
+            style="border:0;display:block;filter:contrast(1.05);"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade">
+          </iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/data.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/components.js"></script>
+  <script>
+    function initResDefaults() {
+      const today = new Date().toISOString().split("T")[0];
+      const dateEl = document.getElementById("rf-date");
+      if (dateEl && !dateEl.value) dateEl.value = today;
+
+      const reqType = new URLSearchParams(window.location.search).get("type");
+      if (reqType) {
+        const sel = document.getElementById("rf-type");
+        if (sel) sel.value = reqType;
+      }
+
+      try {
+        const cart = JSON.parse(localStorage.getItem("gardenia_cart") || "[]");
+        const notesEl = document.getElementById("rf-notes");
+        if (cart.length && notesEl && !notesEl.value) {
+          const items = cart.map(c => {
+            const m = window.GARDENIA_DATA.menuItems.find(x => x.id === c.id);
+            const name = m ? window.GardeniaUI.loc(m.name) : (c.name || c.id);
+            const price = m ? m.price : (c.price || 0);
+            return `${c.qty}x ${name} (${price} DH)`;
+          }).filter(Boolean).join(", ");
+          if (items) notesEl.value = `Plats sélectionnés : ${items}`;
+        }
+      } catch (e) {}
+    }
+
+    function handleResSubmit(e) {
+      e.preventDefault();
+      const typeSel = document.getElementById("rf-type");
+      const typeLabel = typeSel.options[typeSel.selectedIndex].text;
+      const name = document.getElementById("rf-name").value.trim();
+      const phone = document.getElementById("rf-phone").value.trim();
+      const date = document.getElementById("rf-date").value;
+      const time = document.getElementById("rf-time").value;
+      const guests = document.getElementById("rf-guests").value;
+      const pmr = document.getElementById("rf-pmr").checked ? "Oui / Yes / نعم" : "Non";
+      const notes = document.getElementById("rf-notes").value.trim() || "-";
+
+      const summary = [
+        `HF GARDÉNIA — Laâyoune`,
+        `Type: ${typeLabel}`,
+        `Nom: ${name} (${phone})`,
+        `Date & Heure: ${date} à ${time}`,
+        `Personnes: ${guests} | Accès PMR: ${pmr}`,
+        `Notes / Plats: ${notes}`
+      ].join("\n");
+
+      document.getElementById("res-summary-pre").textContent = summary;
+      document.getElementById("rf-wa-link").href = `https://wa.me/${window.GARDENIA_DATA.business.whatsappE164}?text=${encodeURIComponent(summary)}`;
+      if (window.GardeniaUI && window.GardeniaUI.pushServiceAlert) {
+        window.GardeniaUI.pushServiceAlert({ type: "Réservation / Livraison", table: name, message: summary.replace(/\n/g, " | ") });
+      }
+      document.getElementById("res-confirm-box").style.display = "block";
+      document.getElementById("res-confirm-box").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function copyBookingText() {
+      const txt = document.getElementById("res-summary-pre").textContent;
+      navigator.clipboard?.writeText(txt).then(() => window.GardeniaUI.showToast("Récapitulatif copié !"));
+    }
+
+    function copyPlusCode() {
+      navigator.clipboard?.writeText("5Q4W+M8 Laâyoune").then(() => window.GardeniaUI.showToast("Plus Code copié : 5Q4W+M8 Laâyoune"));
+    }
+
+    document.addEventListener("DOMContentLoaded", initResDefaults);
+  </script>
+</body>
+</html>

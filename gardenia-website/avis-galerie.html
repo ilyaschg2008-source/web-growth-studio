@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Avis Clients (518 Avis) & Galerie HD | Restaurant Gardénia Laâyoune</title>
+  <meta name="description" content="3,9 / 5 sur 518 avis Google Maps — Découvrez les retours clients réels sur Restaurant Gardénia à Laâyoune et notre galerie photo officielle HD.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Avis Clients & Galerie Officielle HD — HF Gardénia Laâyoune">
+  <meta property="og:description" content="518 avis Google Maps, 14,2K abonnés Instagram et photos HD officielles du Restaurant Gardénia sur Bd Moulay Ismail.">
+  <meta property="og:image" content="assets/real/owner-exterior-night.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/jpeg" href="assets/real/logo-hf-gardenia.jpeg">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="page-hero">
+    <div class="page-hero-bg">
+      <img src="assets/real/owner-exterior-night.jpg" alt="Façade Restaurant Gardénia Laâyoune">
+    </div>
+    <div class="container">
+      <div class="eyebrow" data-i18n="reviews_eyebrow">Retours Clients & Communauté</div>
+      <h1 class="section-title"><span data-i18n="reviews_title_1">Ce que Nos Clients</span> <span data-i18n="reviews_title_gold">Apprécient le Plus</span></h1>
+      <p class="section-subtitle" style="max-width:700px;margin:0 auto 28px;" data-i18n="reviews_sub">
+        14,2K abonnés Instagram, 165K vues sur nos sushis, portions généreuses et ambiance chaleureuse.
+      </p>
+
+      <!-- Real 518-Review Google Maps Breakdown Card -->
+      <div class="hero-card" style="max-width:760px;margin:0 auto;padding:26px;text-align:start;">
+        <div class="rating-overview-grid" id="rating-overview-box">
+          <div class="rating-score-col">
+            <div style="font-family:var(--font-display);font-size:3.3rem;color:var(--gold-bright);line-height:1;">3.9</div>
+            <div class="stars" style="font-size:1.15rem;margin:6px 0;">★★★★☆</div>
+            <div style="font-size:0.86rem;color:var(--text-soft);margin-bottom:14px;" id="rating-total-count">518 avis Google Maps</div>
+            <a href="https://maps.app.goo.gl/D2ZJ3gT2agx5njMv5" target="_blank" rel="noopener" class="btn btn-gold btn-sm">⭐ <span data-i18n="leave_review">Laisser un avis</span></a>
+          </div>
+          <div id="rating-bars-host" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+        <div class="pill-list" id="rating-topics-host" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border-subtle);"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEWS GRID -->
+  <section class="section">
+    <div class="container">
+      <div class="grid-3" id="all-reviews-grid"></div>
+    </div>
+  </section>
+
+  <!-- 1% MAGIC FEATURE: VIP GUEST EXPERIENCE SHIELD -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow" data-i18n="vip_shield_eyebrow">Bouclier Expérience Client</div>
+        <h2 class="section-title"><span data-i18n="vip_shield_title_1">Votre Avis Compte</span> <span class="gold-text" data-i18n="vip_shield_gold">En Direct</span></h2>
+        <p class="section-subtitle" data-i18n="vip_shield_sub">Notez votre passage en 10 secondes : nos managers reçoivent chaque retour en temps réel.</p>
+      </div>
+
+      <div class="form-card" style="max-width:680px;margin:0 auto;text-align:center;">
+        <div style="display:flex;justify-content:center;gap:12px;margin-bottom:22px;flex-wrap:wrap;" id="vip-stars-row">
+          <button type="button" class="btn btn-outline btn-sm" onclick="selectVipRating(1)">1 ★</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="selectVipRating(2)">2 ★★</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="selectVipRating(3)">3 ★★★</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="selectVipRating(4)">4 ★★★★</button>
+          <button type="button" class="btn btn-gold btn-sm" onclick="selectVipRating(5)">5 ★★★★★</button>
+        </div>
+
+        <!-- 4-5 stars -> Direct Google Maps booster -->
+        <div id="vip-good-box" style="display:none;padding:22px;border-radius:14px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.4);">
+          <h3 style="font-family:var(--font-display);font-size:1.65rem;color:#86efac;margin-bottom:8px;" data-i18n="vip_good_title">Merci infiniment !</h3>
+          <p style="color:var(--text-soft);margin-bottom:18px;" data-i18n="vip_good_desc"></p>
+          <a href="https://maps.app.goo.gl/D2ZJ3gT2agx5njMv5" target="_blank" rel="noopener" class="btn btn-gold">⭐ <span data-i18n="leave_review">Partager sur Google Maps</span></a>
+        </div>
+
+        <!-- 1-3 stars -> Private Instant Patron Shield -->
+        <form id="vip-alert-form" onsubmit="submitVipAlert(event)" style="display:none;text-align:start;margin-top:10px;padding:22px;border-radius:14px;background:rgba(212,175,55,0.08);border:1px solid var(--gold);">
+          <h3 style="font-family:var(--font-display);font-size:1.55rem;color:var(--gold-bright);margin-bottom:6px;" data-i18n="vip_alert_title"></h3>
+          <p style="font-size:0.88rem;color:var(--text-soft);margin-bottom:14px;" data-i18n="vip_alert_desc"></p>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" data-i18n="table_num_lbl">Table / Zone</label>
+              <input type="text" id="vip-table" class="form-control" placeholder="Ex: Table 4 / Terrasse / Drive">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="res_phone">Téléphone (optionnel)</label>
+              <input type="tel" id="vip-phone" class="form-control" placeholder="06 XX XX XX XX">
+            </div>
+            <div class="form-group full">
+              <textarea id="vip-msg" rows="3" class="form-control" required placeholder="Ex: Attente un peu longue, manque couverts, climatisation..."></textarea>
+            </div>
+            <div class="form-group full">
+              <button type="submit" class="btn btn-gold" style="width:100%;" data-i18n="vip_alert_btn"></button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- REELS & VIDEO HIGHLIGHTS STRIP -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow" data-i18n="reels_eyebrow">Cinéma &amp; Ambiance Live</div>
+        <h2 class="section-title"><span data-i18n="reels_title_1">Reels &amp; Moments</span> <span class="gold-text" data-i18n="reels_title_gold">En Salle</span></h2>
+        <p class="section-subtitle" data-i18n="reels_sub">Plongez dans nos vidéos et photos virales (165K vues Sushi, 96,2K vues Tacos &amp; Grill, cuisine ouverte jusqu'à 02h00).</p>
+      </div>
+      <div class="reels-grid" id="gallery-reels-grid"></div>
+      <div class="pill-list" style="justify-content:center;margin-top:26px;">
+        <a href="https://www.instagram.com/hfgardenia/reel/DdrQ8aLO8zd/" target="_blank" rel="noopener" class="pill pill-gold">🎬 Taste &amp; Quality (165K vues) ↗</a>
+        <a href="https://www.instagram.com/hfgardenia/reel/DOdwK-8jUrV/" target="_blank" rel="noopener" class="pill pill-gold">🌿 Ambiance Laâyoune (162K vues) ↗</a>
+        <a href="https://www.instagram.com/hfgardenia/reel/DNO0TxgNliX/" target="_blank" rel="noopener" class="pill pill-gold">🥐 Brunch &amp; Café (35,4K vues) ↗</a>
+        <a href="https://www.instagram.com/hfgardenia/reel/DLabiHUtzkh/" target="_blank" rel="noopener" class="pill">🇲🇦 Couscous Vendredi ↗</a>
+        <a href="https://www.instagram.com/hfgardenia/reel/DLYQO_ftPo4/" target="_blank" rel="noopener" class="pill">🐟 Poisson Frais ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 360° REAL PANORAMA TOUR -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header" style="margin-bottom:32px;">
+        <div class="eyebrow" data-i18n="pano_eyebrow">Immersion 360° • Photo Google Maps Réelle</div>
+        <h2 class="section-title"><span data-i18n="pano_title_1">Visite Virtuelle</span> <span class="gold-text" data-i18n="pano_title_gold">de la Salle</span></h2>
+        <p class="section-subtitle" data-i18n="pano_sub">Glissez vers la gauche ou la droite pour explorer la vraie salle HF Gardénia (Boulevard Moulay Ismail, Laâyoune).</p>
+      </div>
+      <div class="pano-card">
+        <div id="gal-pano-stage" class="pano-stage" style="background-image:url('assets/real/owner-panorama-360.jpg');">
+          <div class="pano-hud">
+            <span class="pano-pill" data-i18n="pano_hint">⇄ Glissez pour explorer à 360°</span>
+            <button type="button" id="gal-pano-toggle" class="btn btn-gold btn-sm">❚❚ Pause</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY WITH REAL HD + STUDIO + VIGNETTE PHOTOS + LIGHTBOX -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow" data-i18n="gallery_eyebrow">Photos Authentiques &amp; Ambiance</div>
+        <h2 class="section-title"><span data-i18n="gallery_title_1">La Galerie</span> <span class="gold-text" data-i18n="gallery_title_gold">Gardénia</span></h2>
+        <div class="filter-tabs" id="gallery-tabs" style="justify-content:center;margin-top:20px;"></div>
+      </div>
+      <div class="grid-4" id="gallery-grid"></div>
+    </div>
+  </section>
+
+  <!-- Lightbox Modal -->
+  <div class="overlay" id="lightbox-overlay" onclick="if(event.target===this) closeLightbox()">
+    <div class="modal-box" style="max-width:760px;padding:18px;text-align:center;">
+      <button class="close-btn" onclick="closeLightbox()" style="position:absolute;top:14px;right:14px;">✕</button>
+      <img id="lightbox-img" src="" alt="" style="max-height:72vh;width:auto;margin:0 auto 14px;border-radius:12px;">
+      <h3 id="lightbox-title" style="font-family:var(--font-display);font-size:1.6rem;color:var(--gold-bright);"></h3>
+    </div>
+  </div>
+
+  <div id="site-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/data.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/components.js"></script>
+  <script>
+    let galleryCat = "all";
+    let selectedVipStars = 3;
+
+    function escapeAttr(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function openLightboxFromEl(el) {
+      if (!el) return;
+      openLightbox(el.getAttribute("data-img"), el.getAttribute("data-title"));
+    }
+
+    function openLightbox(img, title) {
+      document.getElementById("lightbox-img").src = img;
+      document.getElementById("lightbox-title").textContent = title;
+      document.getElementById("lightbox-overlay").classList.add("open");
+    }
+    function closeLightbox() {
+      document.getElementById("lightbox-overlay").classList.remove("open");
+    }
+
+    function selectVipRating(stars) {
+      selectedVipStars = stars;
+      if (stars >= 4) {
+        document.getElementById("vip-good-box").style.display = "block";
+        document.getElementById("vip-alert-form").style.display = "none";
+      } else {
+        document.getElementById("vip-good-box").style.display = "none";
+        document.getElementById("vip-alert-form").style.display = "block";
+      }
+    }
+
+    function submitVipAlert(e) {
+      e.preventDefault();
+      const tbl = document.getElementById("vip-table").value.trim() || "Salle";
+      const ph = document.getElementById("vip-phone").value.trim() || "-";
+      const msg = document.getElementById("vip-msg").value.trim();
+      window.GardeniaUI.pushServiceAlert({
+        type: `Alerte VIP (${selectedVipStars}★)`,
+        table: `${tbl} (${ph})`,
+        message: msg
+      });
+      document.getElementById("vip-alert-form").reset();
+      document.getElementById("vip-alert-form").style.display = "none";
+      window.GardeniaUI.showToast(window.GardeniaUI.t("vip_alert_sent"));
+    }
+
+    function renderReviewsAndGallery() {
+      const D = window.GARDENIA_DATA;
+      const UI = window.GardeniaUI;
+      const RS = D.business.ratingSummary;
+
+      document.getElementById("rating-total-count").textContent = UI.loc(RS.sourcesLabel);
+      document.getElementById("rating-bars-host").innerHTML = RS.breakdown.map(b => {
+        const pct = Math.round((b.count / RS.totalReviews) * 100);
+        return `
+          <div class="rating-bar-row">
+            <span style="color:var(--gold-bright);font-weight:700;">${b.stars} ★</span>
+            <div class="rating-track"><div class="rating-fill" style="width:${pct}%;"></div></div>
+            <span style="color:var(--text-muted);text-align:end;">${b.count}</span>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("rating-topics-host").innerHTML = RS.topics.map(tp => `
+        <span class="pill pill-gold">${UI.loc(tp.label)} · <strong>${tp.count}</strong></span>
+      `).join("");
+
+      document.getElementById("all-reviews-grid").innerHTML = D.reviews.map(r => `
+        <article class="review-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="stars">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</span>
+            <span class="pill pill-gold">${UI.loc(r.tag)}</span>
+          </div>
+          <p class="review-quote">"${UI.loc(r.quote)}"</p>
+          ${r.img ? `<img src="${r.img}" alt="${escapeAttr(r.author)}" data-img="${r.img}" data-title="${escapeAttr(r.author + ' — ' + UI.loc(r.tag))}" style="width:100%;height:150px;object-fit:cover;border-radius:10px;cursor:pointer;border:1px solid var(--border-subtle);" onclick="openLightboxFromEl(this)">` : ""}
+          <div class="review-author">
+            <strong>${r.author}</strong>
+            <span style="color:var(--text-muted);">${r.platform}${r.date ? " • " + r.date : ""}</span>
+          </div>
+        </article>
+      `).join("");
+
+      const gCats = [
+        { id: "all", label: { fr: "Tout Voir", en: "All Photos", ar: "الكل" } },
+        { id: "ambiance", label: { fr: "Salle & Façade Réelles", en: "Real Dining Room & Night", ar: "القاعة والواجهة الحقيقية" } },
+        { id: "marocain", label: { fr: "Marocain & Sahraoui", en: "Moroccan & Sahrawi", ar: "مغربي وصحراوي" } },
+        { id: "mer", label: { fr: "Poissons & Sushi", en: "Seafood & Sushi", ar: "بحريات وسوشي" } },
+        { id: "grill", label: { fr: "Brunch, Grill & Plus", en: "Brunch, Grills & More", ar: "فطور ومشويات" } }
+      ];
+
+      document.getElementById("gallery-tabs").innerHTML = gCats.map(c => `
+        <button class="filter-tab ${galleryCat === c.id ? "active" : ""}" onclick="setGalleryCat('${c.id}')">${UI.loc(c.label)}</button>
+      `).join("");
+
+      const reelsHost = document.getElementById("gallery-reels-grid");
+      if (reelsHost) {
+        reelsHost.innerHTML = (D.reels || []).map(r => `
+          <article class="reel-card" onclick="GardeniaUI.openReelModal('${r.id}')">
+            ${r.videoUrl
+              ? `<video src="${r.videoUrl}" poster="${r.poster}" autoplay muted loop playsinline preload="metadata"></video>`
+              : `<img src="${r.poster}" alt="${UI.loc(r.title)}" loading="lazy">`}
+            <div class="reel-top">
+              <span class="reel-views">${r.badge}</span>
+              <span class="reel-views">${r.views}</span>
+            </div>
+            <button class="reel-play-btn" aria-label="Play Reel">▶</button>
+            <div class="reel-meta">
+              <h3>${UI.loc(r.title)}</h3>
+              <p>${UI.loc(r.subtitle)}</p>
+            </div>
+          </article>
+        `).join("");
+      }
+
+      if (UI.initPanoViewer) UI.initPanoViewer("gal-pano-stage", "gal-pano-toggle");
+
+      const ownerHeroItems = [
+        { img: "assets/real/owner-banquettes-green-hd.jpg", category: "ambiance", name: { fr: "Banquettes Anthracite, Boiseries & Végétal (HD Réel)", en: "Real Charcoal Banquettes & Hanging Greenery (HD)", ar: "جلسات المطعم والديكور النباتي (HD حقيقي)" } },
+        { img: "assets/real/owner-interior-wide.jpg", category: "ambiance", name: { fr: "Salle Principale HF Gardénia (Sept. 2026)", en: "HF Gardénia Real Dining Hall (Sept. 2026)", ar: "القاعة الرئيسية لمطعم جاردينيا (2026)" } },
+        { img: "assets/real/owner-exterior-night.jpg", category: "ambiance", name: { fr: "Façade & Enseigne HF Gardénia la Nuit", en: "Night Exterior — Boulevard Moulay Ismail", ar: "واجهة المطعم ليلاً بشارع مولاي إسماعيل" } },
+        { img: "assets/real/customer-interior-server.jpg", category: "ambiance", name: { fr: "Service à Table & Banquettes Confort", en: "Table Service & Velvet Banquettes", ar: "خدمة الطاولات والجلسات المريحة" } },
+        { img: "assets/real/owner-mixed-grill-crop.jpg", category: "grill", name: { fr: "Brochettes & Assiette Client Réelle", en: "Real Customer Grilled Skewers Plate", ar: "طبق مشويات حقيقي من تصوير الزبناء" } }
+      ];
+
+      const combined = [...ownerHeroItems, ...D.menuItems];
+      const shown = combined.filter(it => galleryCat === "all" || it.category === galleryCat || (galleryCat === "mer" && it.category === "sushi") || (galleryCat === "grill" && ["grill", "italien", "fastfood", "salades", "cafe"].includes(it.category)));
+
+      document.getElementById("gallery-grid").innerHTML = shown.map(it => {
+        const isVig = it.photoFrame === "vignette";
+        return `
+          <div class="card" style="cursor:pointer;" data-img="${it.img}" data-title="${escapeAttr(UI.loc(it.name))}" onclick="openLightboxFromEl(this)">
+            <div class="dish-media ${isVig ? "is-vignette" : ""}" style="height:215px;">
+              <img src="${it.img}" alt="${escapeAttr(UI.loc(it.name))}" loading="lazy">
+              ${isVig ? `<span class="vignette-note">${UI.t("vignette_real_lbl")}</span>` : ""}
+            </div>
+            <div style="padding:12px 14px;font-weight:600;font-size:0.9rem;color:var(--text-main);">${escapeAttr(UI.loc(it.name))}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setGalleryCat(id) {
+      galleryCat = id;
+      renderReviewsAndGallery();
+    }
+
+    window.onGardeniaLangChange = renderReviewsAndGallery;
+    document.addEventListener("DOMContentLoaded", renderReviewsAndGallery);
+  </script>
+</body>
+</html>

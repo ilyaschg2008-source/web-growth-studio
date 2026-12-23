@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Journal Culinaire & Guides Laâyoune (10 Articles) | Restaurant Gardénia</title>
+  <meta name="description" content="10 articles complets sur la gastronomie à Laâyoune : tajine de chameau, poissons de l'Atlantique, sushis, grillades, service tardif 02h00 et traiteur chez Gardénia.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Journal Culinaire & Guides Laâyoune — HF Gardénia">
+  <meta property="og:description" content="10 guides sur les spécialités sahraouies, poissons de l'Atlantique, sushis et service traiteur à Laâyoune.">
+  <meta property="og:image" content="assets/real/owner-interior-wide.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/jpeg" href="assets/real/logo-hf-gardenia.jpeg">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="page-hero">
+    <div class="page-hero-bg">
+      <img src="assets/real/owner-interior-wide.jpg" alt="Journal Culinaire Restaurant Gardénia Laâyoune">
+    </div>
+    <div class="container">
+      <div class="eyebrow" data-i18n="blog_eyebrow">Journal Culinaire & SEO Laâyoune</div>
+      <h1 class="section-title"><span data-i18n="blog_title_1">Découvrir la Table</span> <span data-i18n="blog_title_gold">& les Saveurs du Sud</span></h1>
+      <p class="section-subtitle" style="max-width:720px;margin:0 auto;" data-i18n="blog_sub">
+        10 guides complets sur nos spécialités sahraouies, poissons de l'Atlantique, soirées tardives et service traiteur.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid-3" id="blogs-grid"></div>
+    </div>
+  </section>
+
+  <!-- Article Reader Modal -->
+  <div class="overlay" id="blog-modal" onclick="if(event.target===this) closeArticle()">
+    <div class="modal-box">
+      <button class="close-btn" onclick="closeArticle()" style="position:absolute;top:18px;right:18px;">✕</button>
+      <img id="bm-img" src="" alt="" style="width:100%;height:260px;object-fit:cover;border-radius:14px;margin-bottom:20px;border:1px solid var(--border-subtle);">
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px;font-size:0.85rem;color:var(--gold);">
+        <span id="bm-cat"></span> • <span id="bm-time"></span>
+      </div>
+      <h2 id="bm-title" style="font-family:var(--font-display);font-size:2rem;line-height:1.2;margin-bottom:18px;color:var(--gold-bright);"></h2>
+      <div id="bm-body" style="display:flex;flex-direction:column;gap:14px;color:var(--text-soft);font-size:1.02rem;line-height:1.75;margin-bottom:26px;"></div>
+      <div style="padding-top:18px;border-top:1px solid var(--border-subtle);display:flex;gap:12px;flex-wrap:wrap;">
+        <a href="tel:+212528981801" class="btn btn-gold btn-sm">📞 <span data-i18n="call_now">Appeler 0528 98 18 01</span></a>
+        <a href="menu.html" class="btn btn-outline btn-sm">🍽️ <span data-i18n="hero_btn_menu">Découvrir La Carte</span></a>
+        <a href="reservation.html" class="btn btn-glass btn-sm">📅 <span data-i18n="hero_btn_reserve">Réserver</span></a>
+      </div>
+    </div>
+  </div>
+
+  <div id="site-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/data.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/components.js"></script>
+  <script>
+    function openArticle(id) {
+      const D = window.GARDENIA_DATA;
+      const UI = window.GardeniaUI;
+      const post = D.blogs.find(b => b.id === Number(id));
+      if (!post) return;
+      document.getElementById("bm-img").src = post.img;
+      document.getElementById("bm-cat").textContent = UI.loc(post.category);
+      document.getElementById("bm-time").textContent = post.readTime;
+      document.getElementById("bm-title").textContent = UI.loc(post.title);
+      const paragraphs = UI.loc(post.body) || [];
+      document.getElementById("bm-body").innerHTML = paragraphs.map(p => `<p>${p}</p>`).join("");
+      document.getElementById("blog-modal").classList.add("open");
+    }
+
+    function closeArticle() {
+      document.getElementById("blog-modal").classList.remove("open");
+    }
+
+    function renderBlogPage() {
+      const D = window.GARDENIA_DATA;
+      const UI = window.GardeniaUI;
+
+      document.getElementById("blogs-grid").innerHTML = D.blogs.map(b => `
+        <article class="blog-card">
+          <div class="blog-thumb">
+            <img src="${b.img}" alt="${UI.loc(b.title)}" loading="lazy">
+          </div>
+          <div class="blog-content">
+            <div class="blog-meta">
+              <span>${UI.loc(b.category)}</span>
+              <span>⏱ ${b.readTime}</span>
+            </div>
+            <h2 class="blog-title">${UI.loc(b.title)}</h2>
+            <p style="color:var(--text-soft);font-size:0.9rem;margin-bottom:18px;flex:1;">${UI.loc(b.excerpt)}</p>
+            <button onclick="openArticle(${b.id})" class="btn btn-outline btn-sm">${UI.t("read_article")} →</button>
+          </div>
+        </article>
+      `).join("");
+
+      const p = new URLSearchParams(window.location.search).get("id");
+      if (p) openArticle(p);
+    }
+
+    window.onGardeniaLangChange = renderBlogPage;
+    document.addEventListener("DOMContentLoaded", renderBlogPage);
+  </script>
+</body>
+</html>

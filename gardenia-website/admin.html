@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Espace Patron — Gestion & Tarifs | HF Gardénia Laâyoune</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/jpeg" href="assets/real/logo-hf-gardenia.jpeg">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .admin-shell { max-width: 1260px; margin: 0 auto; padding: 28px 24px 80px; }
+    .admin-topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      padding: 16px 24px; background: rgba(17,17,21,0.92); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md); margin-bottom: 28px; backdrop-filter: blur(16px);
+    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 28px; }
+    .kpi-card {
+      background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 20px;
+    }
+    .kpi-card strong { display: block; font-family: var(--font-display); font-size: 2rem; color: var(--gold-bright); line-height: 1.1; }
+    .kpi-card span { font-size: 0.84rem; color: var(--text-soft); }
+    .admin-item-row {
+      display: grid; grid-template-columns: 64px 1.6fr 120px 130px auto; gap: 14px; align-items: center;
+      padding: 14px 16px; background: var(--bg-card); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm); transition: var(--transition);
+    }
+    .admin-item-row:hover { border-color: var(--border-strong); }
+    .admin-item-row.unavailable { opacity: 0.62; border-color: rgba(239,68,68,0.38); }
+    .admin-alert-row { grid-template-columns: 160px 150px 1fr auto; }
+    .status-pill {
+      padding: 6px 12px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; text-align: center;
+    }
+    .status-pill.ok { background: rgba(34,197,94,0.14); color: #86efac; border: 1px solid rgba(34,197,94,0.35); }
+    .status-pill.no { background: rgba(239,68,68,0.14); color: #fca5a5; border: 1px solid rgba(239,68,68,0.38); }
+    .flip-edit-row {
+      display: grid; grid-template-columns: 1fr 140px 44px; gap: 10px; align-items: center;
+      padding: 8px 10px; background: rgba(255,255,255,0.03); border-radius: 8px;
+    }
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .admin-item-row { grid-template-columns: 56px 1fr; }
+      .admin-alert-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- AUTHENTICATION GATE -->
+  <section id="auth-view" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;">
+    <div class="form-card" style="width:100%;max-width:480px;">
+      <div style="text-align:center;margin-bottom:24px;">
+        <img src="assets/real/logo-hf-gardenia.jpeg" alt="HF Gardénia" style="width:74px;height:74px;border-radius:18px;margin:0 auto 12px;border:2px solid var(--gold);">
+        <div class="eyebrow">Administration Privée</div>
+        <h1 style="font-family:var(--font-display);font-size:2.1rem;color:var(--gold-bright);" id="auth-title">Espace Patron — HF Gardénia</h1>
+        <p style="font-size:0.88rem;color:var(--text-soft);" id="auth-sub">Connectez-vous pour gérer vos plats, tarifs, disponibilités et annonces en temps réel.</p>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="login-form" onsubmit="handleLogin(event)" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="form-group">
+          <label class="form-label">Email du Patron</label>
+          <input type="email" id="login-email" class="form-control" required placeholder="gardeniahf18@gmail.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mot de passe</label>
+          <div style="position:relative;">
+            <input type="password" id="login-pass" class="form-control" required placeholder="••••••••••" style="padding-right:44px;">
+            <button type="button" onclick="togglePassVisibility('login-pass')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--text-soft);">👁️</button>
+          </div>
+        </div>
+        <div id="login-error" style="display:none;padding:10px 14px;border-radius:8px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.4);color:#fca5a5;font-size:0.85rem;"></div>
+        <button type="submit" class="btn btn-gold" style="width:100%;">🔓 Se Connecter</button>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:0.84rem;margin-top:4px;">
+          <button type="button" onclick="switchAuthMode('forgot')" style="color:var(--gold-bright);text-decoration:underline;">Mot de passe oublié ?</button>
+          <a href="index.html" style="color:var(--text-soft);">← Retour au site client</a>
+        </div>
+
+        <div style="margin-top:10px;padding:12px 14px;border-radius:12px;background:rgba(212,175,55,0.08);border:1px solid var(--border-subtle);font-size:0.82rem;color:var(--text-soft);">
+          <div style="font-weight:700;color:var(--gold-bright);margin-bottom:4px;">☁️ Authentification Cloud Sécurisée (Supabase Auth)</div>
+          <div>Connectez-vous avec votre compte Patron autorisé (<code>gardeniahf18@gmail.com</code> ou compte agence).</div>
+        </div>
+      </form>
+
+      <!-- FORGOT / RECOVERY PASSWORD FLOW -->
+      <div id="forgot-form" style="display:none;flex-direction:column;gap:16px;">
+        <div id="forgot-step-1" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="form-group">
+            <label class="form-label">Email enregistré</label>
+            <input type="email" id="forgot-email" class="form-control" value="gardeniahf18@gmail.com" required>
+          </div>
+          <button type="button" onclick="sendRecoveryCode()" class="btn btn-gold" style="width:100%;">📩 Envoyer le lien de réinitialisation</button>
+        </div>
+
+        <div id="forgot-step-2" style="display:none;flex-direction:column;gap:14px;">
+          <div id="demo-code-alert" style="padding:12px 14px;border-radius:10px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.35);color:#86efac;font-size:0.84rem;"></div>
+          <div id="recovery-inputs-wrap" style="display:none;flex-direction:column;gap:12px;">
+            <div class="form-group">
+              <label class="form-label">Nouveau mot de passe (min. 6 caractères)</label>
+              <input type="password" id="forgot-newpass" class="form-control" placeholder="Nouveau mot de passe">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Confirmer le nouveau mot de passe</label>
+              <input type="password" id="forgot-confirmpass" class="form-control" placeholder="Confirmer">
+            </div>
+            <button type="button" onclick="completePasswordReset()" class="btn btn-gold" style="width:100%;">✅ Valider le Nouveau Mot de Passe</button>
+          </div>
+        </div>
+
+        <div id="forgot-error" style="display:none;padding:10px 14px;border-radius:8px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.4);color:#fca5a5;font-size:0.85rem;"></div>
+        <button type="button" onclick="switchAuthMode('login')" style="color:var(--text-soft);font-size:0.85rem;text-align:center;">← Retour à la connexion</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD APP -->
+  <main id="dashboard-view" class="admin-shell" style="display:none;">
+    <header class="admin-topbar">
+      <div class="brand">
+        <img src="assets/real/logo-hf-gardenia.jpeg" alt="HF Gardénia" class="brand-logo">
+        <div class="brand-text">
+          <span class="brand-name">ESPACE PATRON • HF GARDÉNIA</span>
+          <span class="brand-loc" id="admin-owner-email-badge">gardeniahf18@gmail.com</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <span id="admin-cloud-badge" class="status-pill ok">🟢 Cloud Supabase Live</span>
+        <a href="index.html" target="_blank" class="btn btn-outline btn-sm">↗ Voir Accueil Live</a>
+        <a href="menu.html" target="_blank" class="btn btn-gold btn-sm">🍽️ Voir Carte Live</a>
+        <button onclick="logoutAdmin()" class="btn btn-glass btn-sm">🚪 Déconnexion</button>
+      </div>
+    </header>
+
+    <!-- KPIs -->
+    <section class="kpi-grid" id="admin-kpis"></section>
+
+    <!-- TABS -->
+    <div class="filter-bar" style="margin-bottom:24px;">
+      <div class="filter-tabs">
+        <button class="filter-tab active" data-atab="dishes" onclick="switchAdminTab('dishes')">🍽️ Plats Illustrés (Ajouter / Prix / Épuisé)</button>
+        <button class="filter-tab" data-atab="flipbook" onclick="switchAdminTab('flipbook')">📖 Annuaire Complet (150 Tarifs)</button>
+        <button class="filter-tab" data-atab="alerts" onclick="switchAdminTab('alerts')">🛎️ Alertes Tables & Avis VIP (<span id="alerts-badge-count">0</span>)</button>
+        <button class="filter-tab" data-atab="settings" onclick="switchAdminTab('settings')">⚙️ Infos, Annonce & Sécurité</button>
+        <button class="filter-tab" data-atab="backup" onclick="switchAdminTab('backup')">☁️ Sauvegarde & Architecture Cloud</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: DISHES CRUD -->
+    <section id="tab-dishes">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px;">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <input type="search" id="admin-dish-search" class="search-input" placeholder="Filtrer un plat..." oninput="renderAdminDishes()">
+          <select id="admin-cat-filter" class="form-control" style="width:auto;min-width:190px;" onchange="renderAdminDishes()"></select>
+        </div>
+        <button onclick="openDishModal()" class="btn btn-gold">➕ Ajouter un Nouveau Plat</button>
+      </div>
+      <div id="admin-dishes-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </section>
+
+    <!-- TAB 2: FLIPBOOK DIRECTORY EDITOR -->
+    <section id="tab-flipbook" style="display:none;">
+      <div class="form-card" style="margin-bottom:20px;padding:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
+          <div>
+            <h2 style="font-family:var(--font-display);font-size:1.5rem;color:var(--gold-bright);">Modifier les 10 Pages du Menu Complet</h2>
+            <p style="font-size:0.86rem;color:var(--text-soft);">Modifiez n'importe quel libellé ou prix (ex : "60 DH") ou ajoutez une nouvelle ligne à une section.</p>
+          </div>
+          <select id="admin-fb-section-select" class="form-control" style="width:auto;min-width:260px;" onchange="renderAdminFlipbook()"></select>
+        </div>
+      </div>
+
+      <div class="form-card" style="margin-bottom:20px;padding:20px;">
+        <h3 style="font-size:1rem;color:var(--gold-bright);margin-bottom:12px;">➕ Ajouter une ligne dans cette section</h3>
+        <div style="display:grid;grid-template-columns:1fr 160px auto;gap:10px;align-items:center;">
+          <input type="text" id="fb-add-name" class="form-control" placeholder="Nom du plat (ex: Tajine Poulpe)">
+          <input type="text" id="fb-add-price" class="form-control" placeholder="Prix (ex: 75 DH)">
+          <button onclick="addFlipbookItem()" class="btn btn-gold btn-sm">Ajouter</button>
+        </div>
+      </div>
+
+      <div id="admin-fb-items" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </section>
+
+    <!-- TAB 3: LIVE SERVICE ALERTS & VIP FEEDBACK -->
+    <section id="tab-alerts" style="display:none;">
+      <div class="form-card" style="margin-bottom:20px;padding:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
+          <div>
+            <h2 style="font-family:var(--font-display);font-size:1.5rem;color:var(--gold-bright);">Centre de Contrôle en Direct (Tables, VIP & Réservations)</h2>
+            <p style="font-size:0.86rem;color:var(--text-soft);">Reçoit instantanément les appels Majordome sur table, alertes Bouclier VIP (1–3★) et fiches de réservation.</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button onclick="renderAdminAlerts()" class="btn btn-outline btn-sm">🔄 Actualiser</button>
+            <button onclick="clearAllAlerts()" class="btn btn-glass btn-sm" style="color:#fca5a5;">🗑️ Tout Effacer</button>
+          </div>
+        </div>
+      </div>
+      <div id="admin-alerts-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </section>
+
+    <!-- TAB 4: RESTAURANT INFO, PROMO & SECURITY -->
+    <section id="tab-settings" style="display:none;">
+      <div class="grid-2" style="align-items:start;">
+        <form class="form-card" onsubmit="saveBusinessSettings(event)">
+          <h2 style="font-family:var(--font-display);font-size:1.6rem;color:var(--gold-bright);margin-bottom:16px;">Informations & Bandeau Live</h2>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="form-group">
+              <label class="form-label">Téléphone Fixe</label>
+              <input type="text" id="set-phone" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Numéro WhatsApp Commandes</label>
+              <input type="text" id="set-wa" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Restaurant</label>
+              <input type="email" id="set-email" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Statut d'Ouverture du Site</label>
+              <select id="set-status" class="form-control">
+                <option value="auto">Automatique (Heure Maroc 12h30 – 02h00)</option>
+                <option value="open">Forcer : Ouvert Maintenant</option>
+                <option value="closed">Forcer : Fermé Exceptionnellement</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Bandeau Annonce / Promo du Jour (vide = masqué)</label>
+              <input type="text" id="set-promo" class="form-control" placeholder="Ex: Aujourd'hui : Couscous Royal 50 DH & Livraison Gratuite !">
+            </div>
+            <button type="submit" class="btn btn-gold">💾 Enregistrer les Infos Live</button>
+          </div>
+        </form>
+
+        <form class="form-card" onsubmit="changeAdminCredentials(event)">
+          <h2 style="font-family:var(--font-display);font-size:1.6rem;color:var(--gold-bright);margin-bottom:16px;">Sécurité du Compte Patron (Supabase Auth)</h2>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="form-group">
+              <label class="form-label">Compte Patron Actif</label>
+              <input type="email" id="sec-email" class="form-control" readonly style="opacity:0.8;">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nouveau Mot de Passe (min. 6 caractères)</label>
+              <input type="password" id="sec-pass" class="form-control" required placeholder="Min. 6 caractères">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Confirmer le Nouveau Mot de Passe</label>
+              <input type="password" id="sec-pin" class="form-control" required placeholder="Confirmer">
+            </div>
+            <button type="submit" class="btn btn-outline">🔐 Changer le Mot de Passe Cloud</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 4: BACKUP, JSON EXPORT & CLOUD ARCHITECTURE NOTE -->
+    <section id="tab-backup" style="display:none;">
+      <div class="grid-2">
+        <div class="form-card">
+          <h2 style="font-family:var(--font-display);font-size:1.6rem;color:var(--gold-bright);margin-bottom:12px;">Sauvegarde & Restauration</h2>
+          <p style="font-size:0.9rem;color:var(--text-soft);margin-bottom:20px;">
+            Exportez toutes vos modifications en fichier JSON ou restaurez les données officielles d'origine à tout moment.
+          </p>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <button onclick="exportBackupJSON()" class="btn btn-gold">⬇️ Télécharger Sauvegarde (.json)</button>
+            <label class="btn btn-outline" style="cursor:pointer;">
+              ⬆️ Importer une Sauvegarde (.json)
+              <input type="file" accept=".json" style="display:none;" onchange="importBackupJSON(event)">
+            </label>
+            <button onclick="resetToDefaults()" class="btn btn-glass" style="color:#fca5a5;border-color:rgba(239,68,68,0.4);">♻️ Réinitialiser aux Tarifs d'Origine</button>
+          </div>
+        </div>
+
+        <div class="form-card" style="border-color:var(--gold);">
+          <h2 style="font-family:var(--font-display);font-size:1.6rem;color:var(--gold-bright);margin-bottom:12px;">Architecture Cloud Temps Réel Active</h2>
+          <div style="font-size:0.9rem;color:var(--text-soft);display:flex;flex-direction:column;gap:12px;">
+            <p><strong>🟢 Connecté à Supabase (PostgreSQL 17 + Auth + Storage + Realtime) :</strong> Projet <code>hf-gardenia</code> hébergé en Europe (<code>eu-west-1</code>).</p>
+            <ul style="padding-left:20px;display:flex;flex-direction:column;gap:6px;">
+              <li>Chaque changement (prix, plat épuisé, photo Storage CDN, annonce) se synchronise en <strong>temps réel sur tous les téléphones à Laâyoune</strong>.</li>
+              <li>Toutes les tables sont protégées par <strong>Row Level Security (RLS)</strong> : seuls les comptes avec rôle <code>patron</code> peuvent écrire ou lire les alertes VIP & tables.</li>
+              <li>Les appels <strong>Service Table</strong>, le <strong>Bouclier VIP (1–3★)</strong> et les réservations arrivent instantanément dans l'onglet <em>Alertes</em> sans rafraîchir.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ADD / EDIT DISH MODAL -->
+  <div class="overlay" id="dish-modal" onclick="if(event.target===this) closeDishModal()">
+    <div class="modal-box" style="max-width:640px;">
+      <button class="close-btn" onclick="closeDishModal()" style="position:absolute;top:16px;right:16px;">✕</button>
+      <h2 id="dm-heading" style="font-family:var(--font-display);font-size:1.8rem;color:var(--gold-bright);margin-bottom:18px;">Ajouter un Plat</h2>
+      <form id="dish-form" class="form-grid" onsubmit="saveDishForm(event)">
+        <input type="hidden" id="dm-id">
+        <div class="form-group">
+          <label class="form-label">Nom du plat (FR) *</label>
+          <input type="text" id="dm-name-fr" class="form-control" required placeholder="Ex: Tajine Agneau aux Amandes">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Prix (DH) *</label>
+          <input type="number" id="dm-price" class="form-control" min="1" required placeholder="65">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nom (EN — optionnel)</label>
+          <input type="text" id="dm-name-en" class="form-control" placeholder="Auto si vide">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nom (AR — optionnel)</label>
+          <input type="text" id="dm-name-ar" class="form-control" dir="rtl" placeholder="تلقائي إذا ترك فارغاً">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Catégorie *</label>
+          <select id="dm-cat" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Photo (Upload PC/Téléphone ou choisir)</label>
+          <input type="file" id="dm-file" accept="image/*" class="form-control" onchange="handleDishImageUpload(event)">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Chemin / Aperçu Photo</label>
+          <div style="display:flex;gap:12px;align-items:center;">
+            <img id="dm-preview" src="assets/real/logo-hf-gardenia.jpeg" alt="Aperçu" style="width:62px;height:62px;object-fit:cover;border-radius:10px;border:1px solid var(--border-strong);">
+            <input type="text" id="dm-img" class="form-control" value="assets/studio/tajine-boeuf-pruneaux-studio.jpg">
+          </div>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Description (FR)</label>
+          <textarea id="dm-desc-fr" rows="2" class="form-control" placeholder="Ingrédients et détails du plat..."></textarea>
+        </div>
+        <div class="form-group full" style="display:flex;flex-direction:row;gap:18px;flex-wrap:wrap;">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="dm-avail" checked> Disponible aujourd'hui</label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="dm-popular"> ★ Plat Populaire / Signature</label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="dm-tard"> 🌙 Dispo jusqu'à 02h00</label>
+        </div>
+        <div class="form-group full">
+          <button type="submit" class="btn btn-gold" style="width:100%;">💾 Enregistrer sur le Site</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="gardenia-toast" class="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/data.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script>
+    const OVERRIDE_KEY = "gardenia_admin_overrides_v1";
+    let cloudAlertsCache = [];
+    let isCloudAlertsMode = false;
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("gardenia-toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => t.classList.remove("show"), 3200);
+    }
+
+    function togglePassVisibility(id) {
+      const el = document.getElementById(id);
+      el.type = el.type === "password" ? "text" : "password";
+    }
+
+    function switchAuthMode(mode) {
+      document.getElementById("login-form").style.display = mode === "login" ? "flex" : "none";
+      document.getElementById("forgot-form").style.display = mode === "forgot" ? "flex" : "none";
+      document.getElementById("login-error").style.display = "none";
+      document.getElementById("forgot-error").style.display = "none";
+      document.getElementById("auth-title").textContent = mode === "login" ? "Espace Patron — HF Gardénia" : "Récupération du compte";
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim().toLowerCase();
+      const pass = document.getElementById("login-pass").value;
+      const err = document.getElementById("login-error");
+      err.style.display = "none";
+
+      if (!window.GardeniaCloud) {
+        err.textContent = "Module Supabase introuvable.";
+        err.style.display = "block";
+        return;
+      }
+
+      const res = await window.GardeniaCloud.signInPatron(email, pass);
+      if (res.error) {
+        err.textContent = res.error.message || "Email ou mot de passe incorrect.";
+        err.style.display = "block";
+        return;
+      }
+      await enterDashboard(res.data.user.email);
+    }
+
+    async function sendRecoveryCode() {
+      const email = document.getElementById("forgot-email").value.trim().toLowerCase();
+      const err = document.getElementById("forgot-error");
+      err.style.display = "none";
+      const res = await window.GardeniaCloud.sendPasswordReset(email);
+      if (res.error) {
+        err.textContent = res.error.message || "Impossible d'envoyer l'email de récupération.";
+        err.style.display = "block";
+        return;
+      }
+      document.getElementById("demo-code-alert").innerHTML = `
+        <strong>Email envoyé à ${escapeHtml(email)} :</strong><br>
+        Vérifiez votre boîte mail (ou Spams) et cliquez sur le lien Supabase pour définir votre nouveau mot de passe ici même.
+      `;
+      document.getElementById("recovery-inputs-wrap").style.display = "none";
+      document.getElementById("forgot-step-1").style.display = "none";
+      document.getElementById("forgot-step-2").style.display = "flex";
+    }
+
+    async function completePasswordReset() {
+      const np = document.getElementById("forgot-newpass").value;
+      const cp = document.getElementById("forgot-confirmpass").value;
+      const err = document.getElementById("forgot-error");
+
+      if (np.length < 6 || np !== cp) {
+        err.textContent = "Le mot de passe doit contenir au moins 6 caractères et être identique.";
+        err.style.display = "block";
+        return;
+      }
+      const res = await window.GardeniaCloud.updatePatronPassword(np);
+      if (res.error) {
+        err.textContent = res.error.message || "Session de récupération expirée, recommencez.";
+        err.style.display = "block";
+        return;
+      }
+      showToast("Mot de passe cloud réinitialisé avec succès !");
+      const auth = await window.GardeniaCloud.getPatronSession();
+      if (auth) await enterDashboard(auth.user.email);
+    }
+
+    async function logoutAdmin() {
+      if (window.GardeniaCloud) await window.GardeniaCloud.signOutPatron();
+      document.getElementById("dashboard-view").style.display = "none";
+      document.getElementById("auth-view").style.display = "flex";
+    }
+
+    function saveOverrides() {
+      const ov = {
+        business: {
+          phoneDisplay: window.GARDENIA_DATA.business.phoneDisplay,
+          whatsappDisplay: window.GARDENIA_DATA.business.whatsappDisplay,
+          email: window.GARDENIA_DATA.business.email,
+          forcedStatus: window.GARDENIA_DATA.business.forcedStatus || "auto",
+          promoBanner: window.GARDENIA_DATA.business.promoBanner || ""
+        },
+        menuItems: window.GARDENIA_DATA.menuItems,
+        fullFlipbookSections: window.GARDENIA_DATA.fullFlipbookSections
+      };
+      localStorage.setItem(OVERRIDE_KEY, JSON.stringify(ov));
+      renderKPIs();
+    }
+
+    async function enterDashboard(email) {
+      document.getElementById("auth-view").style.display = "none";
+      document.getElementById("dashboard-view").style.display = "block";
+      document.getElementById("admin-owner-email-badge").textContent = email;
+      document.getElementById("sec-email").value = email;
+
+      if (window.GardeniaCloud) {
+        const synced = await window.GardeniaCloud.syncPublicCatalog();
+        const badgeEl = document.getElementById("admin-cloud-badge");
+        if (badgeEl) {
+          badgeEl.className = synced ? "status-pill ok" : "status-pill no";
+          badgeEl.textContent = synced ? "🟢 Cloud Supabase Live" : "🟡 Cache Local";
+        }
+        window.GardeniaCloud.subscribeAlerts((payload) => {
+          if (payload?.eventType === "INSERT") {
+            showToast("🔔 Nouvelle alerte reçue en direct !");
+          }
+          renderAdminAlerts();
+        });
+      }
+
+      // Populate category selectors
+      const cats = window.GARDENIA_DATA.categories;
+      document.getElementById("admin-cat-filter").innerHTML = cats.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label.fr)}</option>`).join("");
+      document.getElementById("dm-cat").innerHTML = cats.filter(c => c.id !== "all").map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label.fr)}</option>`).join("");
+      document.getElementById("admin-fb-section-select").innerHTML = window.GARDENIA_DATA.fullFlipbookSections.map((s, idx) => `<option value="${idx}">${escapeHtml(s.page)} — ${escapeHtml(s.title.fr)}</option>`).join("");
+
+      loadSettingsInputs();
+      renderKPIs();
+      renderAdminDishes();
+      renderAdminFlipbook();
+      await renderAdminAlerts();
+    }
+
+    function renderKPIs() {
+      const D = window.GARDENIA_DATA;
+      const avail = D.menuItems.filter(m => m.available !== false).length;
+      const out = D.menuItems.length - avail;
+      const fbCount = D.fullFlipbookSections.reduce((a, s) => a + s.items.length, 0);
+      let pendingAlerts = 0;
+      if (isCloudAlertsMode) {
+        pendingAlerts = cloudAlertsCache.filter(a => a.status !== "done").length;
+      } else {
+        try {
+          const list = JSON.parse(localStorage.getItem("gardenia_service_alerts_v1") || "[]");
+          pendingAlerts = list.filter(a => a.status !== "done").length;
+        } catch (e) {}
+      }
+      const badge = document.getElementById("alerts-badge-count");
+      if (badge) badge.textContent = pendingAlerts;
+
+      document.getElementById("admin-kpis").innerHTML = `
+        <div class="kpi-card"><strong>${D.menuItems.length}</strong><span>Plats Illustrés en Carte</span></div>
+        <div class="kpi-card"><strong>${avail} / ${out}</strong><span>Disponibles / Épuisés</span></div>
+        <div class="kpi-card"><strong>${fbCount}</strong><span>Lignes Annuaire Flipbook</span></div>
+        <div class="kpi-card"><strong>${pendingAlerts}</strong><span>Alertes Tables & VIP Actives</span></div>
+      `;
+    }
+
+    function switchAdminTab(tab) {
+      ["dishes", "flipbook", "alerts", "settings", "backup"].forEach(t => {
+        document.getElementById("tab-" + t).style.display = t === tab ? "block" : "none";
+      });
+      document.querySelectorAll("[data-atab]").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-atab") === tab);
+      });
+      if (tab === "alerts") renderAdminAlerts();
+    }
+
+    async function renderAdminAlerts() {
+      const host = document.getElementById("admin-alerts-list");
+      let list = [];
+      if (window.GardeniaCloud) {
+        const res = await window.GardeniaCloud.fetchAlerts();
+        if (!res.error && Array.isArray(res.data)) {
+          isCloudAlertsMode = true;
+          cloudAlertsCache = res.data;
+          list = res.data.map(a => {
+            const dt = a.created_at ? new Date(a.created_at) : null;
+            return {
+              id: a.id,
+              isCloud: true,
+              type: a.alert_type,
+              table: a.table_label,
+              message: a.message,
+              status: a.status,
+              date: dt ? dt.toLocaleDateString() : "",
+              time: dt ? dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""
+            };
+          });
+        }
+      }
+      if (!isCloudAlertsMode) {
+        try {
+          list = JSON.parse(localStorage.getItem("gardenia_service_alerts_v1") || "[]").map((a, i) => ({ ...a, idx: i, isCloud: false }));
+        } catch (e) {}
+      }
+
+      renderKPIs();
+      if (!list.length) {
+        host.innerHTML = `<div class="form-card" style="text-align:center;color:var(--text-muted);">Aucune alerte ou demande en attente. Testez le bouton <strong>Service Table</strong> ou le <strong>Bouclier VIP (1-3★)</strong> sur le site !</div>`;
+        return;
+      }
+      host.innerHTML = list.map((a, idx) => {
+        const rowId = a.isCloud ? a.id : idx;
+        return `
+          <div class="admin-item-row admin-alert-row">
+            <div>
+              <span class="pill ${a.status === "done" ? "" : "pill-gold"}">${escapeHtml(a.type || "Alerte")}</span>
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;">${escapeHtml(a.date)} ${escapeHtml(a.time)}</div>
+            </div>
+            <strong style="color:var(--gold-bright);">${escapeHtml(a.table || "-")}</strong>
+            <div style="font-size:0.9rem;color:var(--text-soft);">${escapeHtml(a.message || "")}</div>
+            <div style="display:flex;gap:8px;">
+              ${a.status !== "done" ? `<button onclick="resolveAlert(${rowId}, ${a.isCloud})" class="btn btn-gold btn-sm">✓ Résolu</button>` : `<span class="status-pill ok">Traité</span>`}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function resolveAlert(idOrIdx, isCloud) {
+      if (isCloud && window.GardeniaCloud) {
+        const res = await window.GardeniaCloud.resolveAlert(idOrIdx);
+        if (res.error) { showToast("Erreur cloud : " + res.error.message); return; }
+      } else {
+        const list = JSON.parse(localStorage.getItem("gardenia_service_alerts_v1") || "[]");
+        if (list[idOrIdx]) list[idOrIdx].status = "done";
+        localStorage.setItem("gardenia_service_alerts_v1", JSON.stringify(list));
+      }
+      await renderAdminAlerts();
+      showToast("Alerte marquée comme traitée !");
+    }
+
+    async function clearAllAlerts() {
+      if (!confirm("Effacer l'historique des alertes ?")) return;
+      localStorage.removeItem("gardenia_service_alerts_v1");
+      if (isCloudAlertsMode && window.GardeniaCloud) {
+        const res = await window.GardeniaCloud.clearAlerts();
+        if (res.error) { showToast("Erreur cloud : " + res.error.message); return; }
+      }
+      cloudAlertsCache = [];
+      await renderAdminAlerts();
+      showToast("Historique des alertes effacé.");
+    }
+
+    function renderAdminDishes() {
+      const D = window.GARDENIA_DATA;
+      const q = (document.getElementById("admin-dish-search").value || "").toLowerCase();
+      const cat = document.getElementById("admin-cat-filter").value || "all";
+      const list = D.menuItems.filter(m => {
+        if (cat !== "all" && m.category !== cat) return false;
+        if (q && !`${m.name.fr} ${m.name.en} ${m.name.ar}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById("admin-dishes-list").innerHTML = list.map(m => {
+        const isAvail = m.available !== false;
+        return `
+          <div class="admin-item-row ${isAvail ? "" : "unavailable"}">
+            <img src="${escapeHtml(m.img)}" alt="${escapeHtml(m.name.fr)}" style="width:60px;height:60px;object-fit:cover;border-radius:10px;border:1px solid var(--border-subtle);">
+            <div>
+              <div style="font-weight:700;font-size:0.98rem;">${escapeHtml(m.name.fr)}</div>
+              <div style="font-size:0.8rem;color:var(--text-muted);">${escapeHtml(D.categories.find(c => c.id === m.category)?.label.fr || m.category)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <input type="number" value="${Number(m.price) || 1}" min="1" class="form-control" style="padding:7px 10px;width:76px;text-align:center;" onchange="quickUpdatePrice('${escapeHtml(m.id)}', this.value)">
+              <span style="color:var(--gold);font-weight:700;font-size:0.85rem;">DH</span>
+            </div>
+            <button onclick="toggleDishAvailability('${escapeHtml(m.id)}')" class="status-pill ${isAvail ? "ok" : "no"}">${isAvail ? "✅ Disponible" : "⛔ Épuisé"}</button>
+            <div style="display:flex;gap:8px;">
+              <button onclick="openDishModal('${escapeHtml(m.id)}')" class="btn btn-outline btn-sm">✏️ Modifier</button>
+              <button onclick="deleteDish('${escapeHtml(m.id)}')" class="btn btn-glass btn-sm" style="color:#fca5a5;">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function quickUpdatePrice(id, val) {
+      const idx = window.GARDENIA_DATA.menuItems.findIndex(x => x.id === id);
+      const m = window.GARDENIA_DATA.menuItems[idx];
+      if (!m) return;
+      m.price = Math.max(1, Number(val) || m.price);
+      saveOverrides();
+      if (window.GardeniaCloud) {
+        const res = await window.GardeniaCloud.upsertMenuItem(m, idx + 1);
+        if (res.error) { showToast("Erreur synchro cloud : " + res.error.message); return; }
+      }
+      showToast(`Prix live mis à jour : ${m.name.fr} → ${m.price} DH`);
+    }
+
+    async function toggleDishAvailability(id) {
+      const idx = window.GARDENIA_DATA.menuItems.findIndex(x => x.id === id);
+      const m = window.GARDENIA_DATA.menuItems[idx];
+      if (!m) return;
+      m.available = m.available === false ? true : false;
+      saveOverrides();
+      renderAdminDishes();
+      if (window.GardeniaCloud) {
+        const res = await window.GardeniaCloud.upsertMenuItem(m, idx + 1);
+        if (res.error) { showToast("Erreur synchro cloud : " + res.error.message); return; }
+      }
+      showToast(m.available ? `${m.name.fr} remis en disponible (Live)` : `${m.name.fr} marqué Épuisé (Live)`);
+    }
+
+    async function deleteDish(id) {
+      if (!confirm("Supprimer ce plat de la carte ?")) return;
+      window.GARDENIA_DATA.menuItems = window.GARDENIA_DATA.menuItems.filter(x => x.id !== id);
+      saveOverrides();
+      renderAdminDishes();
+      if (window.GardeniaCloud) {
+        const res = await window.GardeniaCloud.deleteMenuItem(id);
+        if (res.error) { showToast("Erreur synchro cloud : " + res.error.message); return; }
+      }
+      showToast("Plat supprimé en direct.");
+    }
+
+    function openDishModal(id) {
+      const m = id ? window.GARDENIA_DATA.menuItems.find(x => x.id === id) : null;
+      document.getElementById("dm-heading").textContent = m ? "Modifier le Plat" : "Ajouter un Nouveau Plat";
+      document.getElementById("dm-id").value = m ? m.id : "";
+      document.getElementById("dm-name-fr").value = m ? m.name.fr : "";
+      document.getElementById("dm-name-en").value = m ? m.name.en : "";
+      document.getElementById("dm-name-ar").value = m ? m.name.ar : "";
+      document.getElementById("dm-price").value = m ? m.price : "";
+      document.getElementById("dm-cat").value = m ? m.category : "marocain";
+      document.getElementById("dm-img").value = m ? m.img : "assets/studio/tajine-boeuf-pruneaux-studio.jpg";
+      document.getElementById("dm-preview").src = m ? m.img : "assets/studio/tajine-boeuf-pruneaux-studio.jpg";
+      document.getElementById("dm-desc-fr").value = m ? m.desc.fr : "";
+      document.getElementById("dm-avail").checked = m ? (m.available !== false) : true;
+      document.getElementById("dm-popular").checked = m ? !!m.popular : true;
+      document.getElementById("dm-tard").checked = m ? (m.tags || []).includes("tard") : false;
+      document.getElementById("dish-modal").classList.add("open");
+    }
+
+    function closeDishModal() {
+      document.getElementById("dish-modal").classList.remove("open");
+    }
+
+    function handleDishImageUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          const maxW = 900;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          if (canvas.toBlob && window.GardeniaCloud) {
+            showToast("Upload photo vers Supabase Storage...");
+            canvas.toBlob(async (blob) => {
+              const dishHint = document.getElementById("dm-name-fr").value || file.name;
+              const cloudUrl = blob ? await window.GardeniaCloud.uploadDishPhoto(blob, dishHint) : null;
+              const finalSrc = cloudUrl || canvas.toDataURL("image/jpeg", 0.8);
+              document.getElementById("dm-img").value = finalSrc;
+              document.getElementById("dm-preview").src = finalSrc;
+              showToast(cloudUrl ? "Photo hébergée sur Supabase CDN !" : "Photo optimisée prête !");
+            }, "image/jpeg", 0.84);
+          } else {
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+            document.getElementById("dm-img").value = dataUrl;
+            document.getElementById("dm-preview").src = dataUrl;
+            showToast("Photo optimisée prête !");
+          }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveDishForm(e) {
+      e.preventDefault();
+      const id = document.getElementById("dm-id").value;
+      const nameFr = document.getElementById("dm-name-fr").value.trim();
+      const nameEn = document.getElementById("dm-name-en").value.trim() || nameFr;
+      const nameAr = document.getElementById("dm-name-ar").value.trim() || nameFr;
+      const price = Math.max(1, Number(document.getElementById("dm-price").value) || 50);
+      const category = document.getElementById("dm-cat").value;
+      const img = document.getElementById("dm-img").value.trim() || "assets/real/logo-hf-gardenia.jpeg";
+      const descFr = document.getElementById("dm-desc-fr").value.trim() || "Préparé frais sur commande chez HF Gardénia.";
+      const available = document.getElementById("dm-avail").checked;
+      const popular = document.getElementById("dm-popular").checked;
+      const tags = ["halal"];
+      if (document.getElementById("dm-tard").checked) tags.push("tard");
+
+      let savedItem;
+      let sortIdx = 1;
+      if (id) {
+        const foundIdx = window.GARDENIA_DATA.menuItems.findIndex(x => x.id === id);
+        const target = window.GARDENIA_DATA.menuItems[foundIdx];
+        if (target) {
+          target.name = { fr: nameFr, en: nameEn, ar: nameAr };
+          target.price = price;
+          target.category = category;
+          target.img = img;
+          target.desc = { fr: descFr, en: target.desc?.en || descFr, ar: target.desc?.ar || descFr };
+          target.available = available;
+          target.popular = popular;
+          target.tags = tags;
+          savedItem = target;
+          sortIdx = foundIdx + 1;
+        }
+      } else {
+        savedItem = {
+          id: "custom-" + Date.now(),
+          category,
+          price,
+          popular,
+          available,
+          tags,
+          img,
+          name: { fr: nameFr, en: nameEn, ar: nameAr },
+          desc: { fr: descFr, en: descFr, ar: descFr }
+        };
+        window.GARDENIA_DATA.menuItems.unshift(savedItem);
+        sortIdx = 0;
+      }
+
+      saveOverrides();
+      renderAdminDishes();
+      closeDishModal();
+      if (savedItem && window.GardeniaCloud) {
+        const res = await window.GardeniaCloud.upsertMenuItem(savedItem, sortIdx);
+        if (res.error) { showToast("Erreur synchro cloud : " + res.error.message); return; }
+      }
+      showToast("Plat enregistré en direct sur Supabase !");
+    }
+
+    function renderAdminFlipbook() {
+      const idx = Number(document.getElementById("admin-fb-section-select").value) || 0;
+      const sec = window.GARDENIA_DATA.fullFlipbookSections[idx];
+      if (!sec) return;
+      document.getElementById("admin-fb-items").innerHTML = sec.items.map((it, i) => `
+        <div class="flip-edit-row">
+          <input type="text" class="form-control" value="${escapeHtml(it.name)}" onchange="updateFbItem(${idx}, ${i}, 'name', this.value)">
+          <input type="text" class="form-control" value="${escapeHtml(it.price)}" onchange="updateFbItem(${idx}, ${i}, 'price', this.value)" style="text-align:center;color:var(--gold-bright);font-weight:700;">
+          <button onclick="deleteFbItem(${idx}, ${i})" class="btn btn-glass btn-sm" style="color:#fca5a5;">🗑️</button>
+        </div>
+      `).join("");
+    }
+
+    async function updateFbItem(secIdx, itemIdx, field, val) {
+      const sec = window.GARDENIA_DATA.fullFlipbookSections[secIdx];
+      sec.items[itemIdx][field] = val.trim();
+      saveOverrides();
+      if (window.GardeniaCloud) {
+        const res = await window.GardeniaCloud.updateFlipbookSection(sec, secIdx);
+        if (res.error) { showToast("Erreur cloud : " + res.error.message); return; }
+      }
+      showToast("Tarif Flipbook mis à jour en direct !");
+    }
+
+    async function deleteFbItem(secIdx, itemIdx) {
+      const sec = window.GARDENIA_DATA.fullFlipbookSections[secIdx];
+      sec.items.splice(itemIdx, 1);
+      saveOverrides();
+      renderAdminFlipbook();
+      if (window.GardeniaCloud) {
+        const res = await window.GardeniaCloud.updateFlipbookSection(sec, secIdx);
+        if (res.error) { showToast("Erreur cloud : " + res.error.message); return; }
+      }
+      showToast("Ligne supprimée en direct.");
+    }
+
+    async function addFlipbookItem() {
+      const idx = Number(document.getElementById("admin-fb-section-select").value) || 0;
+      const name = document.getElementById("fb-add-name").value.trim();
+      const price = document.getElementById("fb-add-price").value.trim();
+      if (!name || !price) return;
+      const sec = window.GARDENIA_DATA.fullFlipbookSections[idx];
+      sec.items.unshift({ name, price });
+      document.getElementById("fb-add-name").value = "";
+      document.getElementById("fb-add-price").value = "";
+      saveOverrides();
+      renderAdminFlipbook();
+      if (window.GardeniaCloud) {
+        const res = await window.GardeniaCloud.updateFlipbookSection(sec, idx);
+        if (res.error) { showToast("Erreur cloud : " + res.error.message); return; }
+      }
+      showToast(`Ajouté en direct : ${name} (${price})`);
+    }
+
+    function loadSettingsInputs() {
+      const B = window.GARDENIA_DATA.business;
+      document.getElementById("set-phone").value = B.phoneDisplay;
+      document.getElementById("set-wa").value = B.whatsappDisplay;
+      document.getElementById("set-email").value = B.email;
+      document.getElementById("set-status").value = B.forcedStatus || "auto";
+      document.getElementById("set-promo").value = B.promoBanner || "";
+    }
+
+    async function saveBusinessSettings(e) {
+      e.preventDefault();
+      const B = window.GARDENIA_DATA.business;
+      B.phoneDisplay = document.getElementById("set-phone").value.trim();
+      B.whatsappDisplay = document.getElementById("set-wa").value.trim();
+      B.email = document.getElementById("set-email").value.trim();
+      B.forcedStatus = document.getElementById("set-status").value;
+      B.promoBanner = document.getElementById("set-promo").value.trim();
+      saveOverrides();
+      if (window.GardeniaCloud) {
+        const res = await window.GardeniaCloud.saveSiteSettings(B);
+        if (res.error) { showToast("Erreur synchro cloud : " + res.error.message); return; }
+      }
+      showToast("Paramètres live enregistrés sur Supabase !");
+    }
+
+    async function changeAdminCredentials(e) {
+      e.preventDefault();
+      const np = document.getElementById("sec-pass").value;
+      const cp = document.getElementById("sec-pin").value;
+      if (!np || np.length < 6 || np !== cp) {
+        alert("Le mot de passe doit contenir au moins 6 caractères et être identique dans les deux champs.");
+        return;
+      }
+      const res = await window.GardeniaCloud.updatePatronPassword(np);
+      if (res.error) {
+        alert("Erreur Supabase Auth : " + res.error.message);
+        return;
+      }
+      document.getElementById("sec-pass").value = "";
+      document.getElementById("sec-pin").value = "";
+      showToast("Mot de passe Supabase mis à jour !");
+    }
+
+    function exportBackupJSON() {
+      const payload = localStorage.getItem(OVERRIDE_KEY) || JSON.stringify(window.GARDENIA_DATA, null, 2);
+      const blob = new Blob([payload], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "gardenia-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+      a.click();
+    }
+
+    async function importBackupJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function (ev) {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed.menuItems) {
+            localStorage.setItem(OVERRIDE_KEY, JSON.stringify(parsed));
+            if (window.GardeniaCloud) {
+              await window.GardeniaCloud.restoreDefaultsToCloud({
+                business: Object.assign({}, window.GARDENIA_DATA.business, parsed.business || {}),
+                menuItems: parsed.menuItems,
+                fullFlipbookSections: parsed.fullFlipbookSections || window.GARDENIA_DATA.fullFlipbookSections
+              });
+            }
+            location.reload();
+          }
+        } catch (err) {
+          alert("Fichier JSON invalide.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    async function resetToDefaults() {
+      if (!confirm("Restaurer les 28 plats illustrés et les 8 sections officielles ?")) return;
+      localStorage.removeItem(OVERRIDE_KEY);
+      if (window.GardeniaCloud && window.GARDENIA_DEFAULT_DATA) {
+        await window.GardeniaCloud.restoreDefaultsToCloud(window.GARDENIA_DEFAULT_DATA);
+      }
+      location.reload();
+    }
+
+    // Boot (Supabase Auth Session + Password Recovery)
+    (async () => {
+      if (!window.GardeniaCloud) return;
+      const sb = window.GardeniaCloud.getClient();
+      if (sb) {
+        sb.auth.onAuthStateChange((event) => {
+          if (event === "PASSWORD_RECOVERY") {
+            switchAuthMode("forgot");
+            document.getElementById("forgot-step-1").style.display = "none";
+            document.getElementById("forgot-step-2").style.display = "flex";
+            document.getElementById("recovery-inputs-wrap").style.display = "flex";
+            document.getElementById("demo-code-alert").innerHTML = "<strong>Lien validé :</strong> Choisissez votre nouveau mot de passe ci-dessous.";
+          }
+        });
+      }
+      const auth = await window.GardeniaCloud.getPatronSession();
+      if (auth) await enterDashboard(auth.user.email);
+    })();
+  </script>
+</body>
+</html>
